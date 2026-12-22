@@ -1,22 +1,22 @@
 {
-  "name": "Создание бд",
+  "name": "RAG knowledge base: Google Docs to Pinecone",
   "nodes": [
     {
       "parameters": {
         "operation": "get",
-        "documentURL": "1ghCImc38YBDRsV2wz_Pv9eaZGTNDHzPgKbULqIOkpXc"
+        "documentURL": "YOUR_GOOGLE_DOC_ID"
       },
       "type": "n8n-nodes-base.googleDocs",
       "typeVersion": 2,
       "position": [
-        176,
+        220,
         0
       ],
       "id": "8b04c951-e3ef-46a0-aa33-24511697118e",
       "name": "Get a document",
       "credentials": {
         "googleDocsOAuth2Api": {
-          "id": "mAioTXk14H1rupFs",
+          "id": "",
           "name": "Google Docs account"
         }
       }
@@ -29,19 +29,17 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        672,
+        660,
         0
       ],
       "id": "3138c621-55c9-4acc-811b-b605b5b9e786",
-      "name": "Code in Python (Beta)"
+      "name": "Split into chunks"
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.aimlapi.com/v1/embeddings",
-        "sendHeaders": true,
-        "specifyHeaders": "json",
-        "jsonHeaders": "{\n\"Authorization\": \"Bearer YOUR_API_KEY\",\n\"Content-Type\": \"application/json\",\n\"Accept\": \"*/*\"\n}",
+        "sendHeaders": false,
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -59,21 +57,29 @@
             }
           ]
         },
-        "options": {}
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        864,
-        112
+        880,
+        -120
       ],
       "id": "65c7a2b1-462a-47c4-b333-bd3918be15ad",
-      "name": "HTTP Request"
+      "name": "Create embeddings",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "AIML API"
+        }
+      }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://knowledge-base-9qnjd0e.svc.aped-4627-b74a.pinecone.io/vectors/upsert",
+        "url": "https://YOUR_INDEX_HOST.pinecone.io/vectors/upsert",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "pineconeApi",
         "sendHeaders": true,
@@ -90,7 +96,7 @@
           "parameters": [
             {
               "name": "vectors",
-              "value": "={{ $json.vectors }}"
+              "value": "={{ $('Build vectors').first().json.vectors }}"
             }
           ]
         },
@@ -99,14 +105,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1456,
+        1760,
         0
       ],
       "id": "85ef204a-11a1-4e72-b9c5-35d229434338",
-      "name": "HTTP Request1",
+      "name": "Upsert vectors",
       "credentials": {
         "pineconeApi": {
-          "id": "3TO0fybHPG9usCkY",
+          "id": "",
           "name": "PineconeApi account"
         }
       }
@@ -120,7 +126,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1040,
+        1100,
         0
       ],
       "id": "81a490e2-4424-4fc2-bfc3-559a96c3c15c",
@@ -133,11 +139,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1248,
+        1320,
         0
       ],
       "id": "4486efc1-6a74-465b-ab61-70d34da60902",
-      "name": "Code in JavaScript"
+      "name": "Build vectors"
     },
     {
       "parameters": {
@@ -146,11 +152,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        496,
+        440,
         0
       ],
       "id": "8463afb5-fbfc-4e9e-b050-0e1fd7b3b21e",
-      "name": "Code in JavaScript1"
+      "name": "Clean text"
     },
     {
       "parameters": {
@@ -164,7 +170,7 @@
         "triggerOn": "specificFile",
         "fileToWatch": {
           "__rl": true,
-          "value": "https://docs.google.com/document/d/1ghCImc38YBDRsV2wz_Pv9eaZGTNDHzPgKbULqIOkpXc/edit?usp=drive_link",
+          "value": "https://docs.google.com/document/d/YOUR_GOOGLE_DOC_ID/edit?usp=drive_link",
           "mode": "url"
         }
       },
@@ -178,7 +184,7 @@
       "name": "Google Drive Trigger",
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "M2X8RjiMHuBoRKId",
+          "id": "",
           "name": "Google Drive account"
         }
       }
@@ -186,7 +192,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://knowledge-base-9qnjd0e.svc.aped-4627-b74a.pinecone.io/vectors/delete",
+        "url": "https://YOUR_INDEX_HOST.pinecone.io/vectors/delete",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "pineconeApi",
         "sendHeaders": true,
@@ -206,14 +212,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        352,
+        1540,
         0
       ],
       "id": "9bf76184-86fd-49e7-8bf8-375191c0399a",
-      "name": "HTTP Request2",
+      "name": "Clear index",
       "credentials": {
         "pineconeApi": {
-          "id": "3TO0fybHPG9usCkY",
+          "id": "",
           "name": "PineconeApi account"
         }
       }
@@ -225,18 +231,18 @@
       "main": [
         [
           {
-            "node": "HTTP Request2",
+            "node": "Clean text",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in Python (Beta)": {
+    "Split into chunks": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Create embeddings",
             "type": "main",
             "index": 0
           },
@@ -248,7 +254,7 @@
         ]
       ]
     },
-    "HTTP Request": {
+    "Create embeddings": {
       "main": [
         [
           {
@@ -263,40 +269,40 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript",
+            "node": "Build vectors",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript": {
+    "Build vectors": {
       "main": [
         [
           {
-            "node": "HTTP Request1",
+            "node": "Clear index",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript1": {
+    "Clean text": {
       "main": [
         [
           {
-            "node": "Code in Python (Beta)",
+            "node": "Split into chunks",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request2": {
+    "Clear index": {
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
+            "node": "Upsert vectors",
             "type": "main",
             "index": 0
           }
@@ -319,11 +325,6 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "3e7c005f-3e93-4836-a32d-c8ee82ae63e3",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "613974814fa4b50ee3450fa4e94334e455a17a0cf40476feb106c89c95930d23"
-  },
-  "id": "PkEA6wN9cIldBIUF",
+  "meta": {},
   "tags": []
 }
